@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanchalak Cloud OS v14.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --gold: #fbbf24; --glass: rgba(20, 20, 20, 0.85); }
+        body { background: radial-gradient(circle at 50% -20%, #1a1a2e 0%, #000 80%); color: #cbd5e1; font-family: 'Inter', sans-serif; overflow: hidden; height: 100vh; }
+        .layer { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; transition: opacity 0.6s ease, transform 0.6s ease; }
+        .hidden-layer { opacity: 0; pointer-events: none; transform: scale(0.95); }
+        .glass-panel { background: var(--glass); border: 1px solid rgba(255, 255, 255, 0.05); backdrop-filter: blur(25px); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .module-card { background: linear-gradient(145deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%); border: 1px solid rgba(255,255,255,0.05); transition: all 0.4s ease; position: relative; overflow: hidden; }
+        .module-card:hover { border-color: rgba(251, 191, 36, 0.4); transform: translateY(-4px); box-shadow: 0 15px 35px -10px rgba(251, 191, 36, 0.15); }
+        input, select { background: rgba(0,0,0,0.5); border: 1px solid #333; color: white; padding: 14px; border-radius: 10px; width: 100%; outline: none; font-size: 13px; transition: 0.3s; margin-bottom: 12px; }
+        input:focus, select:focus { border-color: var(--gold); background: #000; box-shadow: 0 0 15px rgba(251, 191, 36, 0.1); }
+        .btn-action { background: var(--gold); color: black; font-weight: 800; padding: 14px; border-radius: 10px; width: 100%; text-transform: uppercase; font-size: 12px; letter-spacing: 1px; transition: 0.2s; cursor: pointer; border: none; }
+        .btn-action:hover { transform: scale(1.03); box-shadow: 0 0 20px rgba(251, 191, 36, 0.4); }
+        #toast-box { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: rgba(34, 197, 94, 0.9); color: white; padding: 15px 25px; border-radius: 10px; font-weight: bold; font-size: 12px; text-transform: uppercase; box-shadow: 0 10px 30px rgba(34,197,94,0.3); animation: slideIn 0.3s ease forwards; backdrop-filter: blur(10px); border-left: 4px solid #fff; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: #444; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="toast-box"></div>
+
+    <div id="layer-login" class="layer bg-black">
+        <div class="glass-panel p-10 rounded-3xl text-center w-96 border-t-4 border-yellow-500 relative overflow-hidden">
+            <h1 class="text-4xl font-black text-white italic mb-2 tracking-tighter">S<span class="text-[#fbbf24]">AN</span>CHALAK</h1>
+            <p class="text-[10px] uppercase tracking-[0.4em] text-blue-400 mb-8 font-bold">Cloud Edition v14.0</p>
+            <input type="password" id="login-pin" value="1234" class="text-center text-3xl font-black tracking-[0.3em] bg-black/80 border-white/10 mb-6" onkeydown="checkEnter(event)">
+            <button onclick="startBootSequence()" class="btn-action">Connect Server ➔</button>
+        </div>
+    </div>
+
+    <div id="layer-boot" class="layer hidden-layer bg-black">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-white/10 border-t-blue-500 rounded-full animate-spin mx-auto mb-6"></div>
+            <h2 class="text-xl font-bold text-white tracking-widest uppercase mb-2 animate-pulse">Connecting to Firebase...</h2>
+            <p id="boot-text" class="text-xs text-blue-400 font-mono">Securing Cloud Uplink [0%]</p>
+        </div>
+    </div>
+
+    <div id="layer-select" class="layer hidden-layer bg-black/80 backdrop-blur-xl">
+        <div class="text-center w-full max-w-5xl">
+            <p class="text-yellow-500 font-bold text-sm tracking-widest mb-2">WELCOME, SHUBHAM</p>
+            <h2 class="text-4xl font-black text-white italic mb-12 tracking-tighter">SELECT WORKSPACE</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 px-10">
+                <div onclick="startMode('SCHOOL')" class="module-card p-10 rounded-3xl cursor-pointer hover:bg-blue-900/20 border-l-4 border-blue-500 group text-left">
+                    <span class="text-5xl mb-4 block transform group-hover:-rotate-6 transition">🏫</span>
+                    <h3 class="font-black text-2xl text-white">SCHOOL</h3>
+                </div>
+                <div onclick="startMode('GYM')" class="module-card p-10 rounded-3xl cursor-pointer hover:bg-red-900/20 border-l-4 border-red-500 group text-left">
+                    <span class="text-5xl mb-4 block transform group-hover:rotate-6 transition">🏋️</span>
+                    <h3 class="font-black text-2xl text-white">GYM / CLUB</h3>
+                </div>
+                <div onclick="startMode('RETAIL')" class="module-card p-10 rounded-3xl cursor-pointer hover:bg-green-900/20 border-l-4 border-green-500 group text-left">
+                    <span class="text-5xl mb-4 block transform group-hover:-rotate-6 transition">🏪</span>
+                    <h3 class="font-black text-2xl text-white">RETAIL SHOP</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="layer-dash" class="fixed inset-0 hidden flex flex-col bg-transparent">
+        <header class="h-[72px] border-b border-white/10 flex items-center justify-between px-6 bg-black/60 backdrop-blur-xl z-40">
+            <div class="flex items-center gap-4">
+                <h1 class="text-2xl font-black text-white italic"><span id="lbl-mode">MODE</span><span class="text-[#fbbf24]">OS</span></h1>
+                <span class="text-[9px] text-blue-400 bg-blue-500/10 border border-blue-500/30 px-2 py-1 rounded font-bold uppercase tracking-widest animate-pulse">☁️ Cloud Sync</span>
+            </div>
+            <div class="flex-1 max-w-sm mx-8">
+                <div class="relative">
+                    <span class="absolute left-3 top-2.5 text-slate-400">🔍</span>
+                    <input type="text" id="search-box" onkeyup="searchData()" placeholder="Cloud Search..." class="w-full bg-white/5 border-white/10 text-white pl-10 pr-4 py-2.5 rounded-xl text-sm mb-0">
+                </div>
+            </div>
+            <div class="flex items-center gap-6 text-xs font-bold">
+                <div class="text-right">
+                    <p class="text-slate-500 text-[9px] uppercase tracking-widest">Total Revenue</p>
+                    <p class="text-[#fbbf24] text-xl leading-none mt-1" id="stat-rev">₹0</p>
+                </div>
+                <button onclick="switchMode()" class="bg-white/5 hover:bg-white/10 p-2.5 rounded-xl border border-white/10 transition text-lg">⚙️</button>
+            </div>
+        </header>
+
+        <main class="flex-1 p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            <div class="module-card rounded-[1.5rem] p-6 flex flex-col h-full group">
+                <h3 class="text-lg font-black text-white mb-6 border-l-4 border-blue-500 pl-3 leading-none" id="t1-head">REGISTRATION</h3>
+                <input type="text" id="in-1" placeholder="Full Name / Item">
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="text" id="in-2" placeholder="Class / Plan">
+                    <input type="text" id="in-3" readonly class="bg-blue-900/10 border-blue-500/20 text-blue-300 font-mono text-center" placeholder="Auto ID">
+                </div>
+                <button onclick="handleAdd()" class="btn-action bg-blue-600 text-white hover:bg-blue-500" id="btn-1">Register</button>
+                <div class="mt-8 border-t border-white/10 pt-4 relative h-48">
+                    <p class="text-[9px] font-bold text-slate-500 uppercase mb-3 tracking-widest">Cloud Database</p>
+                    <div id="list-1" class="space-y-2 h-full overflow-y-auto pr-2"></div>
+                </div>
+            </div>
+
+            <div class="module-card rounded-[1.5rem] p-6 flex flex-col h-full group">
+                <h3 class="text-lg font-black text-white mb-6 border-l-4 border-green-500 pl-3 leading-none" id="t2-head">PAYMENTS</h3>
+                <select id="pay-id" class="cursor-pointer appearance-none bg-black/50 border-white/10"><option value="">-- Select --</option></select>
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl font-black text-green-500">₹</span>
+                    <input type="number" id="pay-amt" placeholder="Amount" class="font-bold text-green-400 bg-black/50 border-white/10 text-lg">
+                </div>
+                <button onclick="handlePay()" class="btn-action bg-green-600 text-white hover:bg-green-500" id="btn-2">Pay & Invoice</button>
+                <div class="mt-8 border-t border-white/10 pt-4 relative h-48">
+                    <p class="text-[9px] font-bold text-slate-500 uppercase mb-3 tracking-widest">Transactions</p>
+                    <div id="list-2" class="space-y-2 h-full overflow-y-auto pr-2"></div>
+                </div>
+            </div>
+
+            <div class="module-card rounded-[1.5rem] p-6 flex flex-col h-full group">
+                <h3 class="text-lg font-black text-white mb-6 border-l-4 border-yellow-500 pl-3 leading-none">TEAM DESK</h3>
+                <input type="text" id="staff-name" placeholder="Staff Name">
+                <div class="flex gap-3">
+                    <button onclick="markStaff('P')" class="btn-action bg-white/5 text-white hover:bg-green-500 border border-white/10 w-1/2">P</button>
+                    <button onclick="markStaff('A')" class="btn-action bg-white/5 text-slate-400 hover:bg-red-500 w-1/2">A</button>
+                </div>
+                <div class="flex gap-3 pt-2 border-t border-white/5 mt-3">
+                    <input type="number" id="staff-amt" placeholder="Salary" class="w-2/3 mb-0">
+                    <button onclick="payStaff()" class="btn-action bg-yellow-500 text-black w-1/3 text-[10px]">PAY</button>
+                </div>
+                <div class="mt-8 border-t border-white/10 pt-4 relative h-48">
+                    <p class="text-[9px] font-bold text-slate-500 uppercase mb-3 tracking-widest">Team Log</p>
+                    <div id="list-3" class="space-y-2 h-full overflow-y-auto pr-2"></div>
+                </div>
+            </div>
+
+            <div class="module-card rounded-[1.5rem] p-6 flex flex-col h-full group">
+                <h3 class="text-lg font-black text-white mb-6 border-l-4 border-purple-500 pl-3 leading-none">ANALYTICS</h3>
+                <div id="live-chart" class="flex items-end justify-between h-24 bg-black/40 rounded-xl p-3 mb-6 border border-white/5 gap-3"></div>
+                <button onclick="exportExcel()" class="btn-action bg-purple-600 text-white mb-4">⬇️ Excel Report</button>
+                <button onclick="clearCurrent()" class="btn-action bg-transparent text-red-500 border border-red-500/30 mt-auto">⚠️ Reset</button>
+            </div>
+        </main>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyDWPnYJ-s75i25NceEBcGuA-w3pIdfnMOs",
+          authDomain: "sanchalak-5113f.firebaseapp.com",
+          projectId: "sanchalak-5113f",
+          storageBucket: "sanchalak-5113f.firebasestorage.app",
+          messagingSenderId: "301682330885",
+          appId: "1:301682330885:web:dc493e541279333777fb6c"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const cloudDoc = doc(db, "Sanchalak_System", "Live_Database");
+
+        const CONFIG = {
+            SCHOOL: { title: "SCHOOL", prefix: "SCH-", t1: "ADMISSION", b1: "ADMIT", t2: "FEES", b2: "RECEIPT", staffHold: "Teacher" },
+            GYM: { title: "GYM", prefix: "GYM-", t1: "MEMBER", b1: "ADD", t2: "RENEWAL", b2: "RENEW", staffHold: "Trainer" },
+            RETAIL: { title: "SHOP", prefix: "ITM-", t1: "STOCK", b1: "ADD", t2: "BILLING", b2: "BILL", staffHold: "Staff" }
+        };
+
+        let activeMode = "SCHOOL";
+        let DB = { SCHOOL: {l1:[], l2:[], l3:[]}, GYM: {l1:[], l2:[], l3:[]}, RETAIL: {l1:[], l2:[], l3:[]} };
+
+        onSnapshot(cloudDoc, (docSnap) => {
+            if (docSnap.exists()) {
+                DB = docSnap.data();
+                renderData();
+                updateSmartDropdown();
+            }
+        });
+
+        async function saveToCloud() { await setDoc(cloudDoc, DB); }
+
+        function showToast(m) {
+            const box = document.getElementById('toast-box');
+            const t = document.createElement('div');
+            t.className = 'toast'; t.innerText = "☁️ " + m;
+            box.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        window.checkEnter = (e) => { if(e.key === "Enter") startBootSequence(); }
+        window.startBootSequence = () => {
+            document.getElementById('layer-login').classList.add('hidden-layer');
+            document.getElementById('layer-boot').classList.remove('hidden-layer');
+            let p = 0;
+            const i = setInterval(() => {
+                p += 25; document.getElementById('boot-text').innerText = `Connecting... [${p}%]`;
+                if(p >= 100) { clearInterval(i); document.getElementById('layer-boot').classList.add('hidden-layer'); document.getElementById('layer-select').classList.remove('hidden-layer'); }
+            }, 300);
+        }
+
+        window.startMode = (mode) => {
+            activeMode = mode; const C = CONFIG[mode];
+            document.getElementById('lbl-mode').innerText = C.title;
+            document.getElementById('t1-head').innerText = C.t1; document.getElementById('btn-1').innerText = C.b1;
+            document.getElementById('t2-head').innerText = C.t2; document.getElementById('btn-2').innerText = C.b2;
+            document.getElementById('layer-select').classList.add('hidden-layer');
+            document.getElementById('layer-dash').style.display = 'flex';
+            setTimeout(() => { document.getElementById('layer-dash').classList.remove('hidden-layer'); renderData(); generateAutoID(); updateSmartDropdown(); }, 100);
+        }
+
+        function generateAutoID() {
+            const id = CONFIG[activeMode].prefix + (1000 + DB[activeMode].l1.length + 1);
+            document.getElementById('in-3').value = id; return id;
+        }
+
+        function updateSmartDropdown() {
+            const s = document.getElementById('pay-id'); s.innerHTML = '<option value="">-- Select --</option>';
+            DB[activeMode].l1.forEach(i => { const o = document.createElement('option'); o.value = i.v1; o.innerText = i.v1; s.appendChild(o); });
+        }
+
+        window.handleAdd = () => {
+            const v1 = document.getElementById('in-1').value; const v2 = document.getElementById('in-2').value;
+            if(v1 && v2) {
+                DB[activeMode].l1.push({v1, v2, v3: document.getElementById('in-3').value});
+                saveToCloud(); showToast("Saved"); document.getElementById('in-1').value = ''; document.getElementById('in-2').value = ''; generateAutoID();
+            }
+        }
+
+        window.handlePay = () => {
+            const id = document.getElementById('pay-id').value; const amt = document.getElementById('pay-amt').value;
+            if(id && amt) {
+                DB[activeMode].l2.push({id, amt});
+                saveToCloud(); showToast("Paid"); document.getElementById('pay-amt').value = '';
+            }
+        }
+
+        function renderData() {
+            const l1 = document.getElementById('list-1'); const l2 = document.getElementById('list-2'); const l3 = document.getElementById('list-3');
+            l1.innerHTML = ''; l2.innerHTML = ''; l3.innerHTML = '';
+            
+            DB[activeMode].l1.slice().reverse().forEach(i => {
+                l1.innerHTML += `<div class="p-2 bg-white/5 rounded border-l-4 border-blue-500 mb-2 flex justify-between text-[10px]">
+                    <span class="font-bold">${i.v1}</span><span>${i.v2}</span>
+                </div>`;
+            });
+            
+            let total = 0;
+            DB[activeMode].l2.slice().reverse().forEach(i => {
+                l2.innerHTML += `<div class="p-2 bg-white/5 rounded border-l-4 border-green-500 mb-2 flex justify-between text-[10px]">
+                    <span class="font-bold">${i.id}</span><span class="text-green-400">₹${i.amt}</span>
+                </div>`;
+                total += parseInt(i.amt);
+            });
+            document.getElementById('stat-rev').innerText = "₹" + total;
+        }
+
+        window.switchMode = () => location.reload();
+        window.clearCurrent = () => { if(confirm("Clear All?")) { DB[activeMode] = {l1:[], l2:[], l3:[]}; saveToCloud(); } }
+    </script>
+</body>
+          </html>
+                                                                                                
